@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>À Vista ou A Prazo — Calculadora</title>
+  <style>
+    :root {
+      --bg: #041510;
+      --card: #08241c;
+      --card-elevated: #0c3328;
+      --border: #134e3e;
+      --emerald: #047857;
+      --emerald-light: #10b981;
+      --emerald-deep: #064e3b;
+      --gold: #d4af37;
+      --gold-light: #f59e0b;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --text: #f3f7f5;
+      --text-muted: #9eb8af;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0a3427 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 12px 36px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--emerald-deep) 0%, #052e23 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .today-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    h1 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      width: 100%;
+      background: #041913;
+      border: 1px solid #1b5f4c;
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 11px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input.money-input {
+      color: #ffffff;
+    }
+
+    input[readonly] {
+      background: #062119;
+      border-color: rgba(212, 175, 55, 0.35);
+      color: var(--gold);
+      cursor: default;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.22);
+    }
+
+    .toggle-row {
+      display: flex;
+      background: #041913;
+      border: 1px solid #1b5f4c;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: var(--emerald);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .rate-link {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 600;
+    }
+
+    .rate-link:active {
+      opacity: 0.75;
+    }
+
+    .rate-links-row {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 2px;
+      line-height: 1.5;
+    }
+
+    .verdict-card {
+      background: linear-gradient(145deg, #092c22 0%, #051c16 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: center;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .verdict-card.avista {
+      border-color: var(--emerald-light);
+    }
+
+    .verdict-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .verdict-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .verdict-card.avista .verdict-title {
+      color: var(--emerald-light);
+    }
+
+    .verdict-diff {
+      font-size: 14px;
+      color: #ffffff;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .verdict-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .metric-box.highlight {
+      border-color: rgba(212, 175, 55, 0.5);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.1), var(--card-elevated));
+    }
+
+    .metric-name {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-val.gold { color: var(--gold); }
+    .metric-val.green { color: var(--emerald-light); }
+
+    .btn-secondary {
+      width: 100%;
+      background: #0a2d23;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:active {
+      background: #103e31;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .table-wrap.open {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      min-width: 440px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 8px 7px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: center;
+    }
+
+    th {
+      background: #052019;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <span class="badge">Simulador Financeiro</span>
+        <span class="today-date" id="todayDate"></span>
+      </div>
+      <h1>À Vista ou <span>A Prazo</span></h1>
+      <p class="subtitle">Compare desconto no Pix/dinheiro vs. parcelado com dinheiro rendendo + pontos/cashback.</p>
+    </header>
+
+    <div class="card">
+      <div class="card-title">
+        <span>1. Dados da Compra</span>
+        <button class="reset-link" type="button" id="resetBtn">Restaurar exemplo</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="valorCheio">Valor a prazo (R$)</label>
+          <input type="text" class="money-input" id="valorCheio" inputmode="numeric" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="parcelas">Parcelas (sem juros)</label>
+          <input type="number" id="parcelas" step="1" min="1" max="60" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <button type="button" class="toggle-btn active" data-mode="pct" id="modePct">Desconto em %</button>
+        <button type="button" class="toggle-btn" data-mode="val" id="modeVal">Valor à vista (R$)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field" id="wrapDescPct">
+          <label for="descontoPct">Desconto à vista (%)</label>
+          <input type="number" id="descontoPct" step="0.1" min="0" max="99" inputmode="decimal" />
+        </div>
+        <div class="field" id="wrapValorAvista" style="display:none;">
+          <label for="valorAvistaInput">Preço à vista (R$)</label>
+          <input type="text" class="money-input" id="valorAvistaInput" inputmode="numeric" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="diasCarencia">1ª parcela (dias)</label>
+          <input type="number" id="diasCarencia" step="1" min="0" max="90" inputmode="numeric" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Investimento do Valor</span>
+      </div>
+      <div class="toggle-row">
+        <button type="button" class="toggle-btn active" data-inv="cdb" id="invCdb">CDB</button>
+        <button type="button" class="toggle-btn" data-inv="selic" id="invSelic">Tesouro Selic</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="taxaSelic">Taxa Selic (% a.a.)</label>
+          <input type="number" id="taxaSelic" step="0.05" min="0" inputmode="decimal" />
+        </div>
+        <div class="field" id="wrapCdiAuto">
+          <label for="cdiAuto">CDI Estimado (auto)</label>
+          <input type="text" id="cdiAuto" readonly />
+        </div>
+        <div class="field" id="wrapSpread" style="display:none;">
+          <label for="spreadSelic">Spread (% a.a.)</label>
+          <input type="number" id="spreadSelic" step="0.01" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div id="wrapCdb">
+        <div class="field">
+          <label for="pctCdi">Percentual do CDI (%)</label>
+          <input type="number" id="pctCdi" step="1" min="0" max="200" inputmode="decimal" />
+        </div>
+        <p class="hint" id="cdbResumo"></p>
+      </div>
+
+      <div id="wrapSelic" style="display:none;">
+        <p class="hint" id="selicResumo"></p>
+      </div>
+
+      <p class="rate-links-row">
+        Conferir:
+        <a class="rate-link" href="https://www.bcb.gov.br/" target="_blank" rel="noopener noreferrer">Banco Central do Brasil (BC) ↗</a>
+        <span id="wrapTesouroLink" style="display:none;">
+          •
+          <a class="rate-link" href="https://www.tesourodireto.com.br/titulos/precos-e-taxas.htm" target="_blank" rel="noopener noreferrer">Taxas do Tesouro Direto ↗</a>
+        </span>
+      </p>
+
+      <p class="hint">CDI calculado automaticamente como Selic − 0,10% a.a. No IR regressivo (CDB e Tesouro Selic), cada saque de parcela paga alíquota conforme o prazo decorrido (22,5% até 180 dias, 20% até 360, 17,5% até 720, 15% acima).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. Pontos &amp; Cashback do Cartão</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="pontosPorReal">Pontos por R$ gasto</label>
+          <input type="number" id="pontosPorReal" step="0.0001" min="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="valorPorPonto">Retorno por ponto (R$)</label>
+          <input type="text" class="money-input" id="valorPorPonto" data-decimals="4" inputmode="numeric" autocomplete="off" />
+        </div>
+      </div>
+      <p class="hint" id="cartaoResumo"></p>
+    </div>
+
+    <div class="verdict-card" id="verdictCard">
+      <div class="verdict-label">Melhor Decisão</div>
+      <div class="verdict-title" id="verdictTitle">—</div>
+      <div class="verdict-diff" id="verdictDiff">—</div>
+      <div class="verdict-sub" id="verdictSub">—</div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-box highlight">
+        <div class="metric-name">Empate (Desconto Mínimo)</div>
+        <div class="metric-val gold" id="mBreakEven">—</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-name">Economia à Vista</div>
+        <div class="metric-val" id="mEcoAvista">—</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-name">Rendimento Líq. (Prazo)</div>
+        <div class="metric-val green" id="mRendLiq">—</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-name">Cashback / Pontos (R$)</div>
+        <div class="metric-val green" id="mCashback">—</div>
+      </div>
+      <div class="metric-box highlight">
+        <div class="metric-name">Rend. Líq. + Cashback</div>
+        <div class="metric-val gold" id="mRendCashback">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button type="button" class="btn-secondary" id="toggleTableBtn">
+        Ver evolução mês a mês ▾
+      </button>
+      <div class="table-wrap" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th>Dias</th>
+              <th>Saldo Ant.</th>
+              <th>Rend. Bruto</th>
+              <th>IR</th>
+              <th>Parcela</th>
+              <th>Saldo Final</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="footer-note">Os valores ficam salvos automaticamente neste aparelho (localStorage).</p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "avista_ou_aprazo_v1";
+
+    const DEFAULTS = {
+      valorCheio: 5000.00,
+      parcelas: 12,
+      mode: "pct",
+      descontoPct: 5.0,
+      valorAvistaInput: 4750.00,
+      diasCarencia: 30,
+      invType: "cdb",
+      taxaSelic: 14.50,
+      pctCdi: 100,
+      spreadSelic: 0.05,
+      pontosPorReal: 0.3482,
+      valorPorPonto: 0.0180
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const fmtBRLPlain = (v, decimals = 2) =>
+      v.toLocaleString("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    const fmtPct = (v, d = 2) =>
+      v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
+
+    function formatMoneyField(val, decimals = 2) {
+      const n = Number(val) || 0;
+      return "R$ " + fmtBRLPlain(n, decimals);
+    }
+
+    function parseMoneyField(str, decimals = 2) {
+      if (typeof str === "number") return str;
+      const digits = String(str || "").replace(/\D/g, "");
+      if (!digits) return 0;
+      return parseInt(digits, 10) / Math.pow(10, decimals);
+    }
+
+    function setupMoneyMask(el) {
+      const decimals = parseInt(el.dataset.decimals || "2", 10);
+      el.addEventListener("input", () => {
+        const val = parseMoneyField(el.value, decimals);
+        el.value = formatMoneyField(val, decimals);
+        calculate();
+      });
+      el.addEventListener("focus", () => {
+        const len = el.value.length;
+        setTimeout(() => el.setSelectionRange(len, len), 0);
+      });
+    }
+
+    function aliquotaIR(dias) {
+      if (dias <= 180) return 0.225;
+      if (dias <= 360) return 0.20;
+      if (dias <= 720) return 0.175;
+      return 0.15;
+    }
+
+    function setToday() {
+      const now = new Date();
+      const opts = { day: "2-digit", month: "short", year: "numeric" };
+      $("todayDate").textContent = now.toLocaleDateString("pt-BR", opts);
+    }
+
+    function readState() {
+      return {
+        valorCheio: Math.max(0, parseMoneyField($("valorCheio").value, 2)),
+        parcelas: Math.max(1, Math.min(60, parseInt($("parcelas").value, 10) || 1)),
+        mode: $("modePct").classList.contains("active") ? "pct" : "val",
+        descontoPct: Math.max(0, parseFloat($("descontoPct").value) || 0),
+        valorAvistaInput: Math.max(0, parseMoneyField($("valorAvistaInput").value, 2)),
+        diasCarencia: Math.max(0, parseInt($("diasCarencia").value, 10) || 0),
+        invType: $("invCdb").classList.contains("active") ? "cdb" : "selic",
+        taxaSelic: Math.max(0, parseFloat($("taxaSelic").value) || 0),
+        pctCdi: Math.max(0, parseFloat($("pctCdi").value) || 0),
+        spreadSelic: parseFloat($("spreadSelic").value) || 0,
+        pontosPorReal: Math.max(0, parseFloat($("pontosPorReal").value) || 0),
+        valorPorPonto: Math.max(0, parseMoneyField($("valorPorPonto").value, 4))
+      };
+    }
+
+    function applyState(s) {
+      $("valorCheio").value = formatMoneyField(s.valorCheio ?? DEFAULTS.valorCheio, 2);
+      $("parcelas").value = s.parcelas ?? DEFAULTS.parcelas;
+      $("descontoPct").value = s.descontoPct ?? DEFAULTS.descontoPct;
+      $("valorAvistaInput").value = formatMoneyField(s.valorAvistaInput ?? DEFAULTS.valorAvistaInput, 2);
+      $("diasCarencia").value = s.diasCarencia ?? DEFAULTS.diasCarencia;
+      $("taxaSelic").value = s.taxaSelic ?? DEFAULTS.taxaSelic;
+      $("pctCdi").value = s.pctCdi ?? DEFAULTS.pctCdi;
+      $("spreadSelic").value = s.spreadSelic ?? DEFAULTS.spreadSelic;
+      $("pontosPorReal").value = s.pontosPorReal ?? DEFAULTS.pontosPorReal;
+      $("valorPorPonto").value = formatMoneyField(s.valorPorPonto ?? DEFAULTS.valorPorPonto, 4);
+      setMode(s.mode || DEFAULTS.mode, false);
+      setInvType(s.invType || DEFAULTS.invType, false);
+    }
+
+    function setMode(mode, shouldCalc = true) {
+      const valorCheio = Math.max(0, parseMoneyField($("valorCheio").value, 2));
+      if (mode === "pct") {
+        const valorAvista = Math.max(0, parseMoneyField($("valorAvistaInput").value, 2));
+        if (valorCheio > 0) {
+          const pct = ((valorCheio - valorAvista) / valorCheio) * 100;
+          $("descontoPct").value = Number(pct.toFixed(2));
+        }
+        $("modePct").classList.add("active");
+        $("modeVal").classList.remove("active");
+        $("wrapDescPct").style.display = "flex";
+        $("wrapValorAvista").style.display = "none";
+      } else {
+        const pct = Math.max(0, parseFloat($("descontoPct").value) || 0);
+        const valorAvista = valorCheio * (1 - pct / 100);
+        $("valorAvistaInput").value = formatMoneyField(valorAvista, 2);
+        $("modeVal").classList.add("active");
+        $("modePct").classList.remove("active");
+        $("wrapDescPct").style.display = "none";
+        $("wrapValorAvista").style.display = "flex";
+      }
+      if (shouldCalc) calculate();
+    }
+
+    function setInvType(invType, shouldCalc = true) {
+      if (invType === "selic") {
+        $("invSelic").classList.add("active");
+        $("invCdb").classList.remove("active");
+        $("wrapCdb").style.display = "none";
+        $("wrapCdiAuto").style.display = "none";
+        $("wrapSpread").style.display = "flex";
+        $("wrapSelic").style.display = "block";
+        $("wrapTesouroLink").style.display = "inline";
+      } else {
+        $("invCdb").classList.add("active");
+        $("invSelic").classList.remove("active");
+        $("wrapCdb").style.display = "block";
+        $("wrapCdiAuto").style.display = "flex";
+        $("wrapSpread").style.display = "none";
+        $("wrapSelic").style.display = "none";
+        $("wrapTesouroLink").style.display = "none";
+      }
+      if (shouldCalc) calculate();
+    }
+
+    function simulatePrazo(valorCheio, parcelas, diasCarencia, taxaAa) {
+      const taxaDia = Math.pow(1 + taxaAa / 100, 1 / 365) - 1;
+      const parcela = valorCheio / parcelas;
+
+      let principal = valorCheio;
+      let rendimentoAcum = 0;
+      let totalRendBruto = 0;
+      let totalIR = 0;
+      let rows = [];
+      let diaAtual = 0;
+
+      for (let m = 1; m <= parcelas; m++) {
+        const diaVenc = diasCarencia + (m - 1) * 30;
+        const deltaDias = Math.max(0, diaVenc - diaAtual);
+        const saldoAnt = principal + rendimentoAcum;
+
+        const fator = Math.pow(1 + taxaDia, deltaDias) - 1;
+        const rendBrutoMes = saldoAnt * fator;
+        rendimentoAcum += rendBrutoMes;
+        totalRendBruto += rendBrutoMes;
+
+        const saldoAntesSaque = principal + rendimentoAcum;
+        const propRend = saldoAntesSaque > 0 ? rendimentoAcum / saldoAntesSaque : 0;
+        const aliq = aliquotaIR(diaVenc);
+
+        const fatorLiquido = 1 - propRend * aliq;
+        let saqueBruto = fatorLiquido > 0 ? parcela / fatorLiquido : parcela;
+        let irMes = saqueBruto - parcela;
+
+        const rendNoSaque = saqueBruto * propRend;
+        const princNoSaque = saqueBruto - rendNoSaque;
+
+        principal -= princNoSaque;
+        rendimentoAcum -= rendNoSaque;
+        totalIR += irMes;
+        diaAtual = diaVenc;
+
+        const saldoFinal = principal + rendimentoAcum;
+        rows.push({
+          mes: m,
+          dias: diaVenc,
+          saldoAnt,
+          rendBrutoMes,
+          irMes,
+          parcela,
+          saldoFinal
+        });
+      }
+
+      const saldoLiquidoFinal = (principal + rendimentoAcum) >= 0
+        ? (principal + rendimentoAcum) - Math.max(0, rendimentoAcum) * aliquotaIR(diaAtual)
+        : (principal + rendimentoAcum);
+
+      return {
+        saldoLiquidoFinal,
+        totalRendBruto,
+        totalIR,
+        totalRendLiq: totalRendBruto - totalIR,
+        rows
+      };
+    }
+
+    function calculate() {
+      const s = readState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+
+      const cdiEstimado = Math.max(0, s.taxaSelic - 0.10);
+      $("cdiAuto").value = fmtPct(cdiEstimado) + " a.a.";
+
+      const taxaEfetiva = s.invType === "selic"
+        ? Math.max(0, s.taxaSelic + s.spreadSelic)
+        : Math.max(0, cdiEstimado * (s.pctCdi / 100));
+
+      if (s.invType === "selic") {
+        $("selicResumo").textContent =
+          `Taxa efetiva: ${fmtPct(taxaEfetiva)} a.a. (Selic ${fmtPct(s.taxaSelic)} ${s.spreadSelic >= 0 ? "+" : ""} ${fmtPct(s.spreadSelic)})`;
+      } else {
+        $("cdbResumo").textContent =
+          `Rendimento efetivo: ${fmtPct(taxaEfetiva)} a.a. (${fmtPct(s.pctCdi, 0)} do CDI de ${fmtPct(cdiEstimado)})`;
+      }
+
+      let valorAvista;
+      let descontoEfetivoPct;
+
+      if (s.mode === "pct") {
+        descontoEfetivoPct = s.descontoPct;
+        valorAvista = s.valorCheio * (1 - descontoEfetivoPct / 100);
+        if (document.activeElement !== $("valorAvistaInput")) {
+          $("valorAvistaInput").value = formatMoneyField(valorAvista, 2);
+        }
+      } else {
+        valorAvista = s.valorAvistaInput;
+        descontoEfetivoPct = s.valorCheio > 0 ? ((s.valorCheio - valorAvista) / s.valorCheio) * 100 : 0;
+        if (document.activeElement !== $("descontoPct")) {
+          $("descontoPct").value = Number(descontoEfetivoPct.toFixed(2));
+        }
+      }
+
+      const economiaAvista = s.valorCheio - valorAvista;
+
+      const pontosTotal = s.valorCheio * s.pontosPorReal;
+      const cashbackValor = pontosTotal * s.valorPorPonto;
+      const cashbackPct = s.valorCheio > 0 ? (cashbackValor / s.valorCheio) * 100 : 0;
+
+      $("cartaoResumo").textContent =
+        `Equivale a ${Math.round(pontosTotal).toLocaleString("pt-BR")} pts • ${fmtBRL(cashbackValor)} (${fmtPct(cashbackPct)} de cashback)`;
+
+      const sim = simulatePrazo(s.valorCheio, s.parcelas, s.diasCarencia, taxaEfetiva);
+      const ganhoPrazo = sim.saldoLiquidoFinal + cashbackValor;
+      const diferenca = ganhoPrazo - economiaAvista;
+
+      const empateValor = ganhoPrazo;
+      const empatePct = s.valorCheio > 0 ? (empateValor / s.valorCheio) * 100 : 0;
+
+      const vCard = $("verdictCard");
+      if (diferenca >= 0.01) {
+        vCard.classList.remove("avista");
+        $("verdictTitle").textContent = "COMPRE A PRAZO";
+        $("verdictDiff").textContent = `Você ganha ${fmtBRL(diferenca)} a mais que à vista`;
+        $("verdictSub").textContent = `À vista só vale a pena com desconto acima de ${fmtPct(empatePct)} (${fmtBRL(empateValor)}).`;
+      } else if (diferenca <= -0.01) {
+        vCard.classList.add("avista");
+        $("verdictTitle").textContent = "COMPRE À VISTA";
+        $("verdictDiff").textContent = `Você economiza ${fmtBRL(Math.abs(diferenca))} a mais que a prazo`;
+        $("verdictSub").textContent = `O desconto de ${fmtPct(descontoEfetivoPct)} supera o rendimento líquido + cashback (${fmtPct(empatePct)}).`;
+      } else {
+        vCard.classList.remove("avista");
+        $("verdictTitle").textContent = "EMPATE EXATO";
+        $("verdictDiff").textContent = "As duas opções têm o mesmo resultado financeiro";
+        $("verdictSub").textContent = `Desconto de empate: ${fmtPct(empatePct)} (${fmtBRL(empateValor)}).`;
+      }
+
+      const totalRendCashback = sim.saldoLiquidoFinal + cashbackValor;
+
+      $("mBreakEven").textContent = fmtPct(empatePct);
+      $("mEcoAvista").textContent = fmtBRL(economiaAvista);
+      $("mRendLiq").textContent = fmtBRL(sim.saldoLiquidoFinal);
+      $("mCashback").textContent = fmtBRL(cashbackValor);
+      $("mRendCashback").textContent = fmtBRL(totalRendCashback);
+
+      const tbody = $("scheduleBody");
+      tbody.innerHTML = sim.rows.map(r => `
+        <tr>
+          <td>${r.mes}</td>
+          <td>${r.dias}d</td>
+          <td>${fmtBRL(r.saldoAnt)}</td>
+          <td style="color:#10b981;">+${fmtBRL(r.rendBrutoMes)}</td>
+          <td style="color:#f87171;">-${fmtBRL(r.irMes)}</td>
+          <td>${fmtBRL(r.parcela)}</td>
+          <td style="font-weight:700;color:${r.saldoFinal >= 0 ? '#d4af37' : '#f87171'};">${fmtBRL(r.saldoFinal)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function init() {
+      setToday();
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {}
+      applyState(saved || DEFAULTS);
+      calculate();
+
+      ["valorCheio", "valorAvistaInput", "valorPorPonto"].forEach(id => {
+        setupMoneyMask($(id));
+      });
+
+      ["parcelas", "descontoPct", "diasCarencia", "taxaSelic", "pctCdi", "spreadSelic", "pontosPorReal"].forEach(id => {
+        $(id).addEventListener("input", calculate);
+        $(id).addEventListener("change", calculate);
+      });
+
+      $("modePct").addEventListener("click", () => setMode("pct"));
+      $("modeVal").addEventListener("click", () => setMode("val"));
+      $("invCdb").addEventListener("click", () => setInvType("cdb"));
+      $("invSelic").addEventListener("click", () => setInvType("selic"));
+
+      $("resetBtn").addEventListener("click", () => {
+        applyState(DEFAULTS);
+        calculate();
+      });
+
+      $("toggleTableBtn").addEventListener("click", () => {
+        const wrap = $("tableWrap");
+        const isOpen = wrap.classList.toggle("open");
+        $("toggleTableBtn").textContent = isOpen ? "Ocultar evolução mês a mês ▴" : "Ver evolução mês a mês ▾";
+      });
+
+      fetchSelicIBGE();
+    }
+
+    async function fetchSelicIBGE() {
+      try {
+        const res = await fetch("https://servicodados.ibge.gov.br/api/v3/agregados/7844/periodos/-1/variaveis/63?localidades=BR", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const raw = data?.[0]?.resultados?.[0]?.series?.[0]?.serie;
+        if (!raw) return;
+        const keys = Object.keys(raw);
+        const val = parseFloat(String(raw[keys[keys.length - 1]] || "").replace(",", "."));
+        if (!Number.isFinite(val) || val <= 0) return;
+        $("taxaSelic").value = val;
+        calculate();
+      } catch (e) {
+        // Mantém valor salvo/padrão se o IBGE bloquear CORS ou estiver offline
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
